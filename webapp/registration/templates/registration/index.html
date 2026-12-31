@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sputnik Academy — «Young Coder» Contest</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#F5F6F8',
+            surface: '#FFFFFF',
+            ink: '#111827',
+            muted: '#6B7280',
+            line: '#E5E7EB',
+            accent: '#2563EB',
+            'accent-hover': '#1D4ED8',
+          },
+          boxShadow: {
+            soft: '0 2px 10px rgba(17, 24, 39, 0.04), 0 1px 2px rgba(17, 24, 39, 0.03)',
+            card: '0 22px 48px -18px rgba(17, 24, 39, 0.10), 0 1px 3px rgba(17, 24, 39, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar {
+      display: none;
+    }
+
+    body {
+      background-color: #F5F6F8;
+      background-image: radial-gradient(rgba(17, 24, 39, 0.09) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .input-field {
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #111827;
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .age-chip {
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .age-chip:active {
+      transform: scale(0.95);
+    }
+
+    .view-transition {
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .view-hidden {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+    }
+    .view-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      position: relative;
+    }
+
+    .ticket-divider {
+      background-image: linear-gradient(to right, #D1D5DB 50%, rgba(255,255,255,0) 0%);
+      background-position: bottom;
+      background-size: 10px 1px;
+      background-repeat: repeat-x;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.65); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-ink antialiased min-h-screen flex items-center justify-center p-4 sm:p-6">
+
+  <main class="w-full max-w-[420px] mx-auto">
+
+    <!-- Top Mini App bar -->
+    <div class="flex items-center justify-between px-1 mb-3 text-[11.5px] text-muted select-none">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span class="font-semibold text-ink/90 tracking-tight">Sputnik Academy</span>
+        <span class="text-gray-300">/</span>
+        <span class="font-mono text-[11px] text-muted">young-coder</span>
+      </div>
+      <span class="font-mono text-[11px] font-medium tabular-nums" id="progressText">0/3</span>
+    </div>
+
+    <!-- Card Shell -->
+    <div class="bg-surface border border-line rounded-[22px] shadow-card overflow-hidden relative">
+
+      <!-- Thin progress bar -->
+      <div class="w-full h-[2.5px] bg-gray-100">
+        <div id="progressBar" class="h-full bg-ink transition-all duration-300 ease-out" style="width: 0%;"></div>
+      </div>
+
+      <!-- Views wrapper -->
+      <div class="relative p-6 sm:p-7">
+
+        <!-- ================= VIEW 1: REGISTRATION FORM ================= -->
+        <section id="formView" class="view-transition view-active">
+
+          <header class="mb-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[11px] font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Ro‘yxatga olish ochiq
+              </div>
+              <span class="font-mono text-[11px] text-muted">2027</span>
+            </div>
+
+            <h1 class="text-[24px] leading-tight font-bold tracking-tight text-ink">
+              «Young Coder»
+            </h1>
+            <p class="text-[13.5px] text-muted mt-1 leading-relaxed">
+              Algoritmik dasturlash tanlovi · Samarqand
+            </p>
+
+            <div class="flex flex-wrap items-center gap-2 mt-4 pt-3.5 border-t border-gray-100">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-200/80 text-[11.5px] font-mono text-ink/80">
+                <span>⏱</span> 120 daq
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-200/80 text-[11.5px] font-mono text-ink/80">
+                <span>💻</span> SamCoding
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-200/80 text-[11.5px] font-mono text-ink/80">
+                <span>🎯</span> 14–20 yosh
+              </span>
+            </div>
+          </header>
+
+          <form id="registerForm" novalidate class="space-y-5">
+
+            <!-- 1. Full Name -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="fullName" class="text-[13px] font-medium text-ink">
+                  Ism va familiya
+                </label>
+                <span id="nameStatus" class="font-mono text-[11px] text-muted transition-colors"></span>
+              </div>
+              <input
+                type="text"
+                id="fullName"
+                name="fullName"
+                autocomplete="name"
+                placeholder="Masalan: Jasurbek Karimov"
+                class="input-field w-full rounded-xl border border-line bg-gray-50/70 px-3.5 py-3 text-[14px] text-ink placeholder:text-gray-400"
+              />
+              <p id="nameHint" class="text-[12px] text-muted mt-1.5 min-h-[16px]">
+                Sertifikat uchun to‘liq yozing.
+              </p>
+            </div>
+
+            <!-- 2. SamCoding Username -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="samUsername" class="text-[13px] font-medium text-ink">
+                  SamCoding username
+                </label>
+                <span id="userStatus" class="font-mono text-[11px] text-muted transition-colors"></span>
+              </div>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 font-mono text-[13.5px] font-medium select-none">@</span>
+                <input
+                  type="text"
+                  id="samUsername"
+                  name="samUsername"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="jasur_dev"
+                  class="input-field w-full rounded-xl border border-line bg-gray-50/70 pl-8 pr-3.5 py-3 font-mono text-[13.5px] text-ink placeholder:text-gray-400 placeholder:font-sans"
+                />
+              </div>
+              <p id="userHint" class="text-[12px] text-muted mt-1.5 min-h-[16px]">
+                Harflar, raqamlar va pastki chiziq (_) ishlatish mumkin.
+              </p>
+            </div>
+
+            <!-- 3. Age Selector (14 - 20 pills) -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-[13px] font-medium text-ink">
+                  Yoshingiz
+                </label>
+                <span id="leagueBadge" class="font-mono text-[11px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-muted transition-all">
+                  14–20 yosh
+                </span>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1.5" role="group" aria-label="Yoshni tanlang">
+                <button type="button" data-age="14" class="age-chip py-2.5 rounded-xl text-[13px] font-mono font-medium border border-line bg-surface text-ink hover:bg-gray-50 hover:border-gray-300">14</button>
+                <button type="button" data-age="15" class="age-chip py-2.5 rounded-xl text-[13px] font-mono font-medium border border-line bg-surface text-ink hover:bg-gray-50 hover:border-gray-300">15</button>
+                <button type="button" data-age="16" class="age-chip py-2.5 rounded-xl text-[13px] font-mono font-medium border border-line bg-surface text-ink hover:bg-gray-50 hover:border-gray-300">16</button>
+                <button type="button" data-age="17" class="age-chip py-2.5 rounded-xl text-[13px] font-mono font-medium border border-line bg-surface text-ink hover:bg-gray-50 hover:border-gray-300">17</button>
+                <button type="button" data-age="18" class="age-chip py-2.5 rounded-xl text-[13px] font-mono font-medium border border-line bg-surface text-ink hover:bg-gray-50 hover:border-gray-300">18</button>
+                <button type="button" data-age="19" class="age-chip py-2.5 rounded-xl text-[13px] font-mono font-medium border border-line bg-surface text-ink hover:bg-gray-50 hover:border-gray-300">19</button>
+                <button type="button" data-age="20" class="age-chip py-2.5 rounded-xl text-[13px] font-mono font-medium border border-line bg-surface text-ink hover:bg-gray-50 hover:border-gray-300">20</button>
+              </div>
+            </div>
+
+            <!-- Server error box -->
+            <p id="serverError" class="hidden text-[12.5px] text-red-600 bg-red-50 border border-red-200/80 rounded-xl px-3.5 py-2.5 text-center"></p>
+
+            <!-- Submit Button -->
+            <div class="pt-1">
+              <button
+                type="submit"
+                id="submitBtn"
+                disabled
+                class="w-full py-3.5 px-4 rounded-xl text-[14px] font-semibold transition-all duration-200 flex items-center justify-center gap-2
+                       bg-gray-100 text-gray-400 cursor-not-allowed"
+              >
+                <span id="submitBtnLabel">Tanlovga ro‘yxatdan o‘tish</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+              <p class="text-[11px] text-center text-muted mt-3">
+                Ma’lumotlar faqat tanlovni tashkil etish uchun ishlatiladi.
+              </p>
+            </div>
+
+          </form>
+        </section>
+
+        <!-- ================= VIEW 2: PARTICIPANT PASS ================= -->
+        <section id="passView" class="view-transition view-hidden" aria-live="polite">
+          <div class="text-center mb-5">
+            <div id="successIconWrap" class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <h2 class="text-[20px] font-bold tracking-tight text-ink">
+              Siz ro‘yxatdasiz!
+            </h2>
+            <p class="text-[13.5px] text-muted mt-1">
+              Ishtirokchi chiptangiz tayyor. Omad tilaymiz!
+            </p>
+          </div>
+
+          <!-- Digital Contest Pass / Lanyard Card -->
+          <div class="rounded-2xl border border-line bg-[#FAFAFC] overflow-hidden shadow-soft">
+            <div class="px-5 py-2.5 bg-ink text-white flex items-center justify-between text-[11px] font-mono">
+              <span class="tracking-wide uppercase">SPUTNIK · YOUNG CODER</span>
+              <span class="text-white/70">SAMARQAND 2027</span>
+            </div>
+
+            <div class="p-5 pb-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                    Ishtirokchi chiptasi
+                  </span>
+                  <h3 id="passName" class="text-[18px] font-bold text-ink mt-1 leading-snug">
+                    —
+                  </h3>
+                  <p id="passUsername" class="font-mono text-[13px] text-muted font-medium mt-0.5">
+                    @—
+                  </p>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="font-mono text-[10px] text-muted uppercase block">Kod</span>
+                  <span id="passTicketId" class="font-mono text-[13px] font-bold text-ink tabular-nums">
+                    YC-2027-0000
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="relative h-4 flex items-center">
+              <div class="w-4 h-4 rounded-full bg-surface border border-line -ml-2"></div>
+              <div class="flex-1 h-[1px] ticket-divider mx-1"></div>
+              <div class="w-4 h-4 rounded-full bg-surface border border-line -mr-2"></div>
+            </div>
+
+            <div class="p-5 pt-3 flex items-center justify-between text-[13px]">
+              <div>
+                <span class="font-mono text-[10px] uppercase text-muted block">Yoshi</span>
+                <span id="passAge" class="font-semibold text-ink">— yosh</span>
+              </div>
+              <div class="text-center">
+                <span class="font-mono text-[10px] uppercase text-muted block">Liga</span>
+                <span id="passLeague" class="font-semibold text-ink">—</span>
+              </div>
+              <div class="text-right">
+                <span class="font-mono text-[10px] uppercase text-muted block">Holat</span>
+                <span class="inline-flex items-center gap-1 font-semibold text-emerald-600">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Tasdiqlandi
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-col gap-2.5">
+            <button
+              type="button"
+              id="copyTicketBtn"
+              class="w-full py-3 px-4 rounded-xl bg-ink hover:bg-gray-800 text-white text-[14px] font-semibold transition flex items-center justify-center gap-2 active:scale-[0.99]"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copyBtnLabel">Chiptani nusxa olish</span>
+            </button>
+            <button
+              type="button"
+              id="editBtn"
+              class="w-full py-3 px-4 rounded-xl border border-line bg-surface hover:bg-gray-50 text-ink text-[14px] font-medium transition"
+            >
+              Ma’lumotlarni tahrirlash
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <p class="text-center font-mono text-[11px] text-muted mt-4 select-none">
+      Sputnik Academy · 2027
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+
+      const form = document.getElementById('registerForm');
+      const fullNameInput = document.getElementById('fullName');
+      const samUsernameInput = document.getElementById('samUsername');
+      const ageChips = document.querySelectorAll('.age-chip');
+
+      const nameStatus = document.getElementById('nameStatus');
+      const nameHint = document.getElementById('nameHint');
+      const userStatus = document.getElementById('userStatus');
+      const userHint = document.getElementById('userHint');
+      const leagueBadge = document.getElementById('leagueBadge');
+      const serverError = document.getElementById('serverError');
+
+      const progressBar = document.getElementById('progressBar');
+      const progressText = document.getElementById('progressText');
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnLabel = document.getElementById('submitBtnLabel');
+
+      const formView = document.getElementById('formView');
+      const passView = document.getElementById('passView');
+      const successIconWrap = document.getElementById('successIconWrap');
+
+      const passName = document.getElementById('passName');
+      const passUsername = document.getElementById('passUsername');
+      const passTicketId = document.getElementById('passTicketId');
+      const passAge = document.getElementById('passAge');
+      const passLeague = document.getElementById('passLeague');
+
+      const editBtn = document.getElementById('editBtn');
+      const copyTicketBtn = document.getElementById('copyTicketBtn');
+      const copyBtnLabel = document.getElementById('copyBtnLabel');
+
+      let selectedAge = null;
+      let currentTicketId = '';
+      let isSubmitting = false;
+
+      function getLeague(age) {
+        return age <= 16 ? 'O‘smirlar ligasi' : 'Katta yosh';
+      }
+
+      function showServerError(msg) {
+        if (!msg) {
+          serverError.classList.add('hidden');
+          serverError.textContent = '';
+        } else {
+          serverError.textContent = msg;
+          serverError.classList.remove('hidden');
+        }
+      }
+
+      function validateName() {
+        const val = fullNameInput.value.trim();
+        const words = val.split(/\s+/).filter(Boolean);
+        const isValid = val.length >= 4 && words.length >= 2;
+        if (val.length === 0) {
+          nameStatus.textContent = '';
+          nameHint.textContent = 'Sertifikat uchun to‘liq yozing.';
+          nameHint.className = 'text-[12px] text-muted mt-1.5 min-h-[16px]';
+          return false;
+        }
+        if (!isValid) {
+          nameStatus.textContent = '';
+          nameHint.textContent = 'Ism va familiyangizni birga kiriting.';
+          nameHint.className = 'text-[12px] text-amber-600 mt-1.5 min-h-[16px]';
+          return false;
+        }
+        nameStatus.textContent = '✓ OK';
+        nameStatus.className = 'font-mono text-[11px] text-emerald-600 font-medium';
+        nameHint.textContent = 'To‘liq ism-familiya qabul qilindi.';
+        nameHint.className = 'text-[12px] text-muted mt-1.5 min-h-[16px]';
+        return true;
+      }
+
+      function validateUsername() {
+        let raw = samUsernameInput.value.trim();
+        if (raw.startsWith('@')) {
+          raw = raw.slice(1);
+          samUsernameInput.value = raw;
+        }
+        const pattern = /^[a-zA-Z0-9_.-]{2,64}$/;
+        if (raw.length === 0) {
+          userStatus.textContent = '';
+          userHint.textContent = 'Harflar, raqamlar va pastki chiziq (_) ishlatish mumkin.';
+          userHint.className = 'text-[12px] text-muted mt-1.5 min-h-[16px]';
+          return false;
+        }
+        if (!pattern.test(raw)) {
+          userStatus.textContent = '';
+          userHint.textContent = 'Kamida 2 ta belgi (bo‘sh joysiz, lotin harfi, raqam yoki _).';
+          userHint.className = 'text-[12px] text-amber-600 mt-1.5 min-h-[16px]';
+          return false;
+        }
+        userStatus.textContent = '✓ OK';
+        userStatus.className = 'font-mono text-[11px] text-emerald-600 font-medium';
+        userHint.textContent = `SamCoding akkaunti: @${raw}`;
+        userHint.className = 'text-[12px] text-muted mt-1.5 min-h-[16px]';
+        return true;
+      }
+
+      function updateAgeUI(age) {
+        selectedAge = age;
+        ageChips.forEach(chip => {
+          const chipAge = Number(chip.dataset.age);
+          if (chipAge === age) {
+            chip.className = 'age-chip py-2.5 rounded-xl text-[13px] font-mono font-semibold border border-ink bg-ink text-white shadow-sm';
+          } else {
+            chip.className = 'age-chip py-2.5 rounded-xl text-[13px] font-mono font-medium border border-line bg-surface text-ink hover:bg-gray-50 hover:border-gray-300';
+          }
+        });
+        const league = getLeague(age);
+        leagueBadge.textContent = `${age} yosh · ${league}`;
+        leagueBadge.className = 'font-mono text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-gray-100 text-ink transition-all';
+        updateProgress();
+      }
+
+      function updateProgress() {
+        const nameOk = validateName();
+        const userOk = validateUsername();
+        const ageOk = selectedAge !== null;
+
+        const count = (nameOk ? 1 : 0) + (userOk ? 1 : 0) + (ageOk ? 1 : 0);
+        const pct = Math.round((count / 3) * 100);
+
+        progressBar.style.width = `${pct}%`;
+        progressText.textContent = `${count}/3`;
+
+        if (count === 3 && !isSubmitting) {
+          submitBtn.disabled = false;
+          submitBtn.className = 'w-full py-3.5 px-4 rounded-xl text-[14px] font-semibold transition-all duration-200 flex items-center justify-center gap-2 bg-ink hover:bg-gray-800 text-white shadow-soft active:scale-[0.99] cursor-pointer';
+        } else {
+          submitBtn.disabled = true;
+          submitBtn.className = 'w-full py-3.5 px-4 rounded-xl text-[14px] font-semibold transition-all duration-200 flex items-center justify-center gap-2 bg-gray-100 text-gray-400 cursor-not-allowed';
+        }
+      }
+
+      function showPass(student) {
+        currentTicketId = student.ticket_code || 'YC-2027-0001';
+        const league = getLeague(Number(student.age));
+
+        passName.textContent = student.full_name;
+        passUsername.textContent = `@${student.samcoding_account}`;
+        passTicketId.textContent = currentTicketId;
+        passAge.textContent = `${student.age} yosh`;
+        passLeague.textContent = league === 'O‘smirlar ligasi' ? 'O‘smirlar' : 'Katta yosh';
+
+        progressBar.style.width = '100%';
+        progressText.textContent = '3/3';
+
+        successIconWrap.classList.remove('animate-pop');
+        void successIconWrap.offsetWidth;
+        successIconWrap.classList.add('animate-pop');
+
+        formView.classList.remove('view-active');
+        formView.classList.add('view-hidden');
+        passView.classList.remove('view-hidden');
+        passView.classList.add('view-active');
+      }
+
+      async function loadExisting() {
+        if (!tg || !tg.initData) return;
+        try {
+          const res = await fetch('/api/me/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: tg.initData }),
+          });
+          const data = await res.json();
+          if (data.ok && data.registered && data.student) {
+            fullNameInput.value = data.student.full_name || '';
+            samUsernameInput.value = data.student.samcoding_account || '';
+            if (data.student.age >= 14 && data.student.age <= 20) {
+              updateAgeUI(Number(data.student.age));
+            }
+            submitBtnLabel.textContent = 'O‘zgarishlarni saqlash';
+            showPass(data.student);
+          }
+        } catch (_) {}
+      }
+
+      fullNameInput.addEventListener('input', () => {
+        showServerError('');
+        updateProgress();
+      });
+      samUsernameInput.addEventListener('input', () => {
+        showServerError('');
+        updateProgress();
+      });
+
+      ageChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          showServerError('');
+          if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+          updateAgeUI(Number(chip.dataset.age));
+        });
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (submitBtn.disabled || isSubmitting) return;
+
+        showServerError('');
+        isSubmitting = true;
+        const prevLabel = submitBtnLabel.textContent;
+        submitBtnLabel.textContent = 'Saqlanmoqda...';
+        updateProgress();
+
+        try {
+          const res = await fetch('/api/register/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              initData: tg ? tg.initData : '',
+              full_name: fullNameInput.value.trim(),
+              samcoding_account: samUsernameInput.value.trim(),
+              age: selectedAge,
+            }),
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            showServerError(data.error || 'Saqlashda xatolik yuz berdi.');
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+            submitBtnLabel.textContent = prevLabel;
+            return;
+          }
+
+          if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+          submitBtnLabel.textContent = 'O‘zgarishlarni saqlash';
+          showPass(data.student);
+        } catch (_) {
+          showServerError('Server bilan bog‘lanishda xatolik. Qayta urinib ko‘ring.');
+          if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+          submitBtnLabel.textContent = prevLabel;
+        } finally {
+          isSubmitting = false;
+          updateProgress();
+        }
+      });
+
+      editBtn.addEventListener('click', () => {
+        passView.classList.remove('view-active');
+        passView.classList.add('view-hidden');
+        formView.classList.remove('view-hidden');
+        formView.classList.add('view-active');
+        updateProgress();
+      });
+
+      copyTicketBtn.addEventListener('click', () => {
+        const text = `${currentTicketId} — ${passName.textContent} (${passUsername.textContent}, ${passAge.textContent})`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            copyBtnLabel.textContent = 'Nusxa olindi!';
+            setTimeout(() => { copyBtnLabel.textContent = 'Chiptani nusxa olish'; }, 1800);
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          copyBtnLabel.textContent = 'Nusxa olindi!';
+          setTimeout(() => { copyBtnLabel.textContent = 'Chiptani nusxa olish'; }, 1800);
+        } catch (_) {
+          copyBtnLabel.textContent = 'Nusxalab bo‘lmadi';
+        }
+        document.body.removeChild(temp);
+      }
+
+      loadExisting();
+    })();
+  </script>
+</body>
+</html>
