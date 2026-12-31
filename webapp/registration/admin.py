@@ -4,8 +4,13 @@ import csv
 
 from django.contrib import admin
 from django.http import HttpResponse
+from django.utils.html import format_html
 
 from .models import StudentRegistration
+
+admin.site.site_header = "Sputnik Academy — «Young Coder»"
+admin.site.site_title = "Young Coder Admin"
+admin.site.index_title = "Contest boshqaruv paneli"
 
 
 @admin.action(description="Tanlanganlarni CSV (Excel) qilib yuklab olish")
@@ -46,14 +51,25 @@ def export_as_csv(modeladmin, request, queryset):
 @admin.register(StudentRegistration)
 class StudentRegistrationAdmin(admin.ModelAdmin):
     list_display = (
-        "ticket_code",
+        "ticket_badge",
         "full_name",
         "samcoding_account",
         "age",
+        "league_badge",
         "tg_username",
         "created_at",
     )
+    list_display_links = ("ticket_badge", "full_name")
     search_fields = ("full_name", "samcoding_account", "phone", "tg_username", "school")
     list_filter = ("age", "created_at")
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = ("ticket_code", "created_at", "updated_at")
     actions = [export_as_csv]
+
+    @admin.display(description="Chipta kodi", ordering="id")
+    def ticket_badge(self, obj: StudentRegistration) -> str:
+        return format_html('<span class="yc-ticket-badge">{}</span>', obj.ticket_code)
+
+    @admin.display(description="Liga")
+    def league_badge(self, obj: StudentRegistration) -> str:
+        league = "O‘smirlar" if obj.age <= 16 else "Katta yosh"
+        return format_html('<span class="yc-league-pill">{}</span>', league)

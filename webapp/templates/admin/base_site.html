@@ -1,0 +1,213 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Sputnik Academy — Young Coder{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #111827;
+    --secondary: #1f2937;
+    --accent: #10b981;
+    --primary-fg: #ffffff;
+
+    --body-fg: #111827;
+    --body-bg: #f5f6f8;
+    --body-quiet-color: #6b7280;
+    --body-loud-color: #000000;
+
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    --header-bg: #111827;
+    --header-link-color: #e5e7eb;
+
+    --breadcrumbs-fg: #6b7280;
+    --breadcrumbs-link-fg: #111827;
+    --breadcrumbs-bg: #ffffff;
+
+    --link-fg: #111827;
+    --link-hover-color: #2563eb;
+    --link-selected-fg: #2563eb;
+
+    --hairline-color: #e5e7eb;
+    --border-color: #d1d5db;
+
+    --darkened-bg: #ffffff;
+    --selected-bg: #eef2ff;
+    --selected-row: #f0fdf4;
+
+    --button-fg: #ffffff;
+    --button-bg: #111827;
+    --button-hover-bg: #1f2937;
+    --default-button-bg: #111827;
+    --default-button-hover-bg: #2563eb;
+    --delete-button-bg: #dc2626;
+    --delete-button-hover-bg: #b91c1c;
+
+    --font-family-primary: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-family-monospace: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  [data-theme="dark"] {
+    --primary: #1f2937;
+    --secondary: #111827;
+    --accent: #34d399;
+    --body-bg: #0f1115;
+    --darkened-bg: #171a21;
+    --header-bg: #111827;
+    --breadcrumbs-bg: #171a21;
+    --breadcrumbs-link-fg: #f3f4f6;
+    --link-fg: #e5e7eb;
+    --button-bg: #2563eb;
+    --button-hover-bg: #1d4ed8;
+    --default-button-bg: #10b981;
+    --default-button-hover-bg: #059669;
+    --hairline-color: #262b36;
+    --border-color: #323947;
+  }
+
+  body {
+    font-family: var(--font-family-primary);
+  }
+
+  #header {
+    padding: 12px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 2px 12px rgba(17, 24, 39, 0.12);
+  }
+
+  .yc-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none !important;
+    color: #ffffff !important;
+  }
+
+  .yc-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    display: inline-block;
+  }
+
+  .yc-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+
+  .yc-tag {
+    font-family: var(--font-family-monospace);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #a7f3d0;
+    letter-spacing: 0.02em;
+  }
+
+  div.breadcrumbs {
+    border-bottom: 1px solid var(--hairline-color);
+    padding: 10px 24px;
+    font-size: 13px;
+  }
+
+  .module {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--hairline-color);
+    box-shadow: 0 4px 16px -6px rgba(17, 24, 39, 0.06);
+    background: var(--darkened-bg);
+  }
+
+  .module caption, .module h2 {
+    background: #111827 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: 0.03em;
+    padding: 11px 14px;
+  }
+
+  .module caption a.section:link,
+  .module caption a.section:visited {
+    color: #ffffff !important;
+  }
+
+  .button, input[type=submit], input[type=button], .submit-row input, a.button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    padding: 8px 14px !important;
+    transition: background-color 0.15s ease, transform 0.08s ease;
+  }
+
+  .object-tools a:link, .object-tools a:visited {
+    border-radius: 10px !important;
+    background: #111827;
+    font-weight: 600;
+  }
+
+  .object-tools a:hover {
+    background: #2563eb;
+  }
+
+  #changelist-filter {
+    border-radius: 14px;
+    border: 1px solid var(--hairline-color);
+    overflow: hidden;
+  }
+
+  #changelist-filter h2 {
+    background: #111827;
+    color: #ffffff;
+    border-radius: 0;
+  }
+
+  .yc-ticket-badge {
+    display: inline-block;
+    font-family: var(--font-family-monospace);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: #f3f4f6;
+    color: #111827;
+    border: 1px solid #e5e7eb;
+  }
+
+  .yc-league-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}" class="yc-brand">
+    <span class="yc-dot"></span>
+    <span class="yc-title">Sputnik Academy</span>
+    <span class="yc-tag">YOUNG CODER · 2027</span>
+  </a>
+</div>
+{% endblock %}
+
+{% block userlinks %}
+  <a href="/register/" target="_blank">🌐 Forma</a> /
+  {{ block.super }}
+{% endblock %}
